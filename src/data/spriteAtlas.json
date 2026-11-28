@@ -1,0 +1,682 @@
+{
+  "aion": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.2609,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.2608,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.259,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.2603,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.2593,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.2668,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.2676,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.2608,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/aion.webp"
+  },
+  "student": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.168,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.1695,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.1671,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.1617,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.2057,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.1755,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.1746,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.1737,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/student.webp"
+  },
+  "sensei_bio": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.3161,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.2887,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.3156,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.2881,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.3937,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.3107,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.2724,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.3168,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/sensei_bio.webp"
+  },
+  "sensei_phys": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.1864,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.1871,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.1985,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.202,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.2061,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.2024,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.2173,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.1887,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/sensei_phys.webp"
+  },
+  "sensei_chem": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.3054,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.2893,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.2949,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.279,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.3148,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.3216,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.3262,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.3201,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/sensei_chem.webp"
+  },
+  "sensei_math": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.2599,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.259,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.2971,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.2558,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.2906,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.281,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.2919,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.2713,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/sensei_math.webp"
+  },
+  "sensei_turk": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.3032,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.3034,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.2969,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.2754,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.3072,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.2919,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.2949,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.3033,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/sensei_turk.webp"
+  },
+  "sensei_soc": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.2861,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.2604,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.3242,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.2901,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.4437,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.2826,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.3203,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.2638,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/sensei_soc.webp"
+  },
+  "boss_bossik": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.4815,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.4139,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.4495,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.4268,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.3923,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.3526,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.3638,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.3926,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/boss_bossik.webp"
+  },
+  "boss_omega": {
+    "cols": 4,
+    "rows": 2,
+    "cellWidth": 256,
+    "cellHeight": 320,
+    "sheetWidth": 1024,
+    "sheetHeight": 640,
+    "footBaselinePct": 0.94,
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "coverage": 0.2305,
+        "baselineY": 0.94
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "coverage": 0.2308,
+        "baselineY": 0.94
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "coverage": 0.2238,
+        "baselineY": 0.94
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "coverage": 0.2177,
+        "baselineY": 0.94
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "coverage": 0.2526,
+        "baselineY": 0.94
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "coverage": 0.2486,
+        "baselineY": 0.94
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "coverage": 0.2498,
+        "baselineY": 0.94
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "coverage": 0.333,
+        "baselineY": 0.94
+      }
+    ],
+    "src": "./sprites/boss_omega.webp"
+  }
+}

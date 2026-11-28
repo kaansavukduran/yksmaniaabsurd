@@ -1,0 +1,70 @@
+import type { EpisodeData, EpisodeMeta, SubjectId } from '../types/game';
+import { FOUNDATION_EPISODES } from './subjects/foundations';
+
+type SubjectLoader = () => Promise<EpisodeData[]>;
+
+const SUBJECT_LOADERS: Partial<Record<SubjectId, SubjectLoader>> = {
+  'temel-insa': async () => FOUNDATION_EPISODES,
+};
+
+const loadedCache = new Map<SubjectId, EpisodeData[]>();
+loadedCache.set('temel-insa', FOUNDATION_EPISODES);
+
+function toMeta(ep: EpisodeData): EpisodeMeta {
+  return {
+    id: ep.id,
+    order: ep.order,
+    code: ep.code,
+    subjectId: ep.subjectId,
+    examTrack: ep.examTrack,
+    unitTitle: ep.unitTitle,
+    curriculumTitle: ep.curriculumTitle,
+    coveredTopicIds: ep.coveredTopicIds,
+    absurdTitle: ep.absurdTitle,
+    shortHook: ep.shortHook,
+    sceneBg: ep.sceneBg,
+    senseiId: ep.senseiId,
+    isWorldBoss: ep.boss.isWorldBoss,
+    plotTwist: ep.plotTwist,
+    playable: true,
+  };
+}
+
+export const PLAYABLE_SUBJECT_IDS: SubjectId[] = Object.keys(SUBJECT_LOADERS) as SubjectId[];
+
+export async function loadSubjectEpisodes(subjectId: SubjectId): Promise<EpisodeData[]> {
+  const cached = loadedCache.get(subjectId);
+  if (cached) return cached;
+  const loader = SUBJECT_LOADERS[subjectId];
+  if (!loader) return [];
+  const data = await loader();
+  loadedCache.set(subjectId, data);
+  return data;
+}
+
+export async function loadAllPlayableEpisodes(): Promise<EpisodeData[]> {
+  const chunks = await Promise.all(PLAYABLE_SUBJECT_IDS.map((sid) => loadSubjectEpisodes(sid)));
+  return chunks.flat().sort((a, b) => a.order - b.order);
+}
+
+export async function loadEpisodeById(episodeId: string): Promise<EpisodeData | undefined> {
+  for (const list of loadedCache.values()) {
+    const found = list.find((e) => e.id === episodeId);
+    if (found) return found;
+  }
+  const all = await loadAllPlayableEpisodes();
+  return all.find((e) => e.id === episodeId);
+}
+
+export function getSyncEpisodeMetas(): EpisodeMeta[] {
+  const out: EpisodeMeta[] = [];
+  for (const list of loadedCache.values()) {
+    for (const ep of list) out.push(toMeta(ep));
+  }
+  return out.sort((a, b) => a.order - b.order);
+}
+
+export async function getAllPlayableMetas(): Promise<EpisodeMeta[]> {
+  const all = await loadAllPlayableEpisodes();
+  return all.map(toMeta);
+}
