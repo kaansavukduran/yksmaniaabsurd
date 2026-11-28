@@ -5,6 +5,8 @@ type SubjectLoader = () => Promise<EpisodeData[]>;
 
 const SUBJECT_LOADERS: Partial<Record<SubjectId, SubjectLoader>> = {
   'temel-insa': async () => FOUNDATION_EPISODES,
+  'tyt-fizik': async () => (await import('./subjects/tyt-fizik')).TYT_FIZIK_EPISODES,
+  'tyt-biyoloji': async () => (await import('./subjects/tyt-biyoloji')).TYT_BIYOLOJI_EPISODES,
 };
 
 const loadedCache = new Map<SubjectId, EpisodeData[]>();

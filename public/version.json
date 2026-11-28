@@ -1,10 +1,11 @@
 {
   "app": "ÖSYM Mania: Absürd Akademi",
   "repo": "kaansavukduran/yksmaniaabsurd",
-  "version": "0.1.0",
-  "codename": "Sprite Çekirdek & Bölge 0 Temel İnşa",
-  "episodesPlayable": 10,
+  "version": "0.2.0",
+  "codename": "12 Mini-Oyun + TYT Biyoloji (36/36) & TYT Fizik (24/24)",
+  "episodesPlayable": 32,
   "episodesPlanned": 181,
+  "osymTopicsCovered": 60,
   "osymTopicsCataloged": 510,
   "foundationsCovered": 25
 }

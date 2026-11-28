@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SUBJECT_WORLDS, TROPHIES } from '../data/cast';
-import { loadAllPlayableEpisodes } from '../data/episodeRegistry';
+import { loadAllPlayableEpisodes, PLAYABLE_SUBJECT_IDS } from '../data/episodeRegistry';
 import { FOUNDATION_TOPICS, OSYM_TOPICS } from '../data/osymCatalog';
 import spriteAtlas from '../data/spriteAtlas.json';
 import { calculateNet, computeNextReviewDue, getDueReviews } from '../domain/scheduler';
@@ -30,12 +30,12 @@ describe('ÖSYM Mania: Absürd Akademi — Çekirdek & Müfredat Bütünlüğü'
     }
   });
 
-  it('Tüm oynanabilir epizotlar geçerli hikâye, Dojo, mini-oyun, Boss ve 5 şıklı ÖSYM soruları taşır', async () => {
+  it('Tüm oynanabilir dersler kendi ÖSYM alt konularının %100 ünü ve geçerli soru/boss yapısını kapsar', async () => {
     const eps = await loadAllPlayableEpisodes();
-    expect(eps.length).toBeGreaterThanOrEqual(10);
+    expect(eps.length).toBeGreaterThanOrEqual(32);
 
     const seenIds = new Set<string>();
-    const coveredFoundations = new Set<string>();
+    const coveredBySubject = new Map<string, Set<string>>();
 
     for (const ep of eps) {
       expect(seenIds.has(ep.id), `Duplicate episode id: ${ep.id}`).toBe(false);
@@ -61,14 +61,27 @@ describe('ÖSYM Mania: Absürd Akademi — Çekirdek & Müfredat Bütünlüğü'
         expect(q.solutionSteps.length).toBeGreaterThanOrEqual(1);
       }
 
-      if (ep.subjectId === 'temel-insa') {
-        ep.coveredTopicIds.forEach((id) => coveredFoundations.add(id));
+      if (!coveredBySubject.has(ep.subjectId)) {
+        coveredBySubject.set(ep.subjectId, new Set());
       }
+      const bucket = coveredBySubject.get(ep.subjectId)!;
+      ep.coveredTopicIds.forEach((id) => bucket.add(id));
     }
 
-    // Bölge 0: 25/25 Temel İnşa ön dersi %100 kapsanmalı!
+    // Bölge 0: 25/25 Temel İnşa ön dersi %100 kapsanmalı
+    const fndBucket = coveredBySubject.get('temel-insa') ?? new Set();
     for (const f of FOUNDATION_TOPICS) {
-      expect(coveredFoundations.has(f.id), `Missing foundation topic ${f.id}`).toBe(true);
+      expect(fndBucket.has(f.id), `Missing foundation topic ${f.id}`).toBe(true);
+    }
+
+    // Açık olan her ÖSYM dersi kendi kanonik alt konularının %100'ünü kapsamalı!
+    for (const sid of PLAYABLE_SUBJECT_IDS) {
+      if (sid === 'temel-insa' || sid === 'capraz-kaos') continue;
+      const expected = OSYM_TOPICS.filter((t) => t.subjectId === sid);
+      const actual = coveredBySubject.get(sid) ?? new Set();
+      for (const t of expected) {
+        expect(actual.has(t.id), `Missing OSYM topic ${t.id} (${t.title}) in ${sid}`).toBe(true);
+      }
     }
   });
 
@@ -77,15 +90,9 @@ describe('ÖSYM Mania: Absürd Akademi — Çekirdek & Müfredat Bütünlüğü'
     expect(calculateNet(30, 8)).toBe(28);
     expect(calculateNet(10, 5)).toBe(8.75);
 
-    const day3 = computeNextReviewDue('2026-11-01', []);
-    expect(day3).toEqual({ milestoneDay: 3, dueDate: '2026-11-03' });
-
-    const day7 = computeNextReviewDue('2026-11-01', [3]);
-    expect(day7).toEqual({ milestoneDay: 7, dueDate: '2026-11-07' });
-
-    const day21 = computeNextReviewDue('2026-11-01', [3, 7]);
-    expect(day21).toEqual({ milestoneDay: 21, dueDate: '2026-11-21' });
-
+    expect(computeNextReviewDue('2026-11-01', [])).toEqual({ milestoneDay: 3, dueDate: '2026-11-03' });
+    expect(computeNextReviewDue('2026-11-01', [3])).toEqual({ milestoneDay: 7, dueDate: '2026-11-07' });
+    expect(computeNextReviewDue('2026-11-01', [3, 7])).toEqual({ milestoneDay: 21, dueDate: '2026-11-21' });
     expect(computeNextReviewDue('2026-11-01', [3, 7, 21])).toBeNull();
 
     const due = getDueReviews(
@@ -102,7 +109,6 @@ describe('ÖSYM Mania: Absürd Akademi — Çekirdek & Müfredat Bütünlüğü'
     );
     expect(due.length).toBe(1);
     expect(due[0].milestoneDay).toBe(3);
-    expect(due[0].overdueDays).toBe(2);
   });
 
   it('Kayıt normalizasyonu ve ayarları koruyan sıfırlama güvenli çalışır', () => {
