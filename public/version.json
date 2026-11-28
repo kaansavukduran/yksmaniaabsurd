@@ -1,11 +1,11 @@
 {
   "app": "ÖSYM Mania: Absürd Akademi",
   "repo": "kaansavukduran/yksmaniaabsurd",
-  "version": "0.2.0",
-  "codename": "12 Mini-Oyun + TYT Biyoloji (36/36) & TYT Fizik (24/24)",
-  "episodesPlayable": 32,
+  "version": "0.3.0",
+  "codename": "TYT Sayısal %100 (Kimya 55 + Matematik 45 + Geometri 19) & Plot Twist 1",
+  "episodesPlayable": 70,
   "episodesPlanned": 181,
-  "osymTopicsCovered": 60,
+  "osymTopicsCovered": 179,
   "osymTopicsCataloged": 510,
   "foundationsCovered": 25
 }

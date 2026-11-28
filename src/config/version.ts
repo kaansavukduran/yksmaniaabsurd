@@ -1,5 +1,5 @@
-export const APP_VERSION = '0.2.0';
-export const APP_CODENAME = '12 Mini-Oyun + TYT Biyoloji (%100) & TYT Fizik (%100)';
+export const APP_VERSION = '0.3.0';
+export const APP_CODENAME = 'TYT Sayısal %100 (Mat + Geo + Fiz + Kim + Biy) & Plot Twist 1!';
 
 export interface ReleaseNote {
   version: string;
@@ -9,12 +9,20 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.3.0',
+    title: 'v0.3.0 — TYT Kimya (55/55 + Twist 1), TYT Matematik (45/45) & TYT Geometri (19/19)',
+    highlights: [
+      'TYT Kimya %100 açıldı (12 ep / 55 alt konu): Baron pH-Sıfır finali ve ⚡ PLOT TWIST 1 — Kantinci Selim Abi masum, asıl sabotajcı Kont Yarın-Başlarım!',
+      'TYT Matematik %100 açıldı (16 ep / 45 alt konu): Temel Kavramlardan Problemler, Fonksiyonlar, Polinomlar ve Olasılık & Sıfıra Bölen Korsan’a kadar!',
+      'TYT Geometri %100 açıldı (10 ep / 19 alt konu): Açılar, Özel Üçgenler, Benzerlik, Dörtgenler, Çember ve Katı Cisimler & Yamuk Piramit Firavunu!',
+      'Toplam 70 oynanabilir epizot, 179/510 ÖSYM alt konusu (%100 TYT Sayısal tam kapsam)!',
+    ],
+  },
+  {
     version: '0.2.0',
     title: 'v0.2.0 — TYT Biyoloji Adası (12 Ep / 36 Konu) & TYT Fizik Adası (10 Ep / 24 Konu)',
     highlights: [
-      'TYT Biyoloji Adası %100 açıldı: 12 oynanabilir epizot (Canlıların Ortak Özellikleri → Hücre → Sınıflandırma → Mitoz/Mayoz → Kalıtım/Soyağacı → Ekoloji & Dr. Karbon-Sıfır Finali; 36/36 ÖSYM alt konusu)!',
-      'TYT Fizik Adası %100 açıldı: 10 oynanabilir epizot (KISA MUZ → Hareket/Newton → İş-Enerji → Isı/+4°C → Elektrik/Manyetizma → Pascal/Bernoulli → Arşimet → Dalgalar → Optik & Kont Kırılım Finali; 24/24 ÖSYM alt konusu)!',
-      'Toplam 32 oynanabilir epizot, 96+ özgün 5 şıklı ÖSYM sorusu ve otomatik 100% ders kapsam doğrulama testleri!',
+      'TYT Biyoloji (%100) ve TYT Fizik (%100) açıldı — 32 epizot, 60/510 ÖSYM alt konusu.',
     ],
   },
   {
