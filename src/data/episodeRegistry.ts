@@ -5,11 +5,16 @@ type SubjectLoader = () => Promise<EpisodeData[]>;
 
 const SUBJECT_LOADERS: Partial<Record<SubjectId, SubjectLoader>> = {
   'temel-insa': async () => FOUNDATION_EPISODES,
+  'tyt-turkce': async () => (await import('./subjects/tyt-turkce')).TYT_TURKCE_EPISODES,
   'tyt-matematik': async () => (await import('./subjects/tyt-matematik')).TYT_MATEMATIK_EPISODES,
   'tyt-geometri': async () => (await import('./subjects/tyt-geometri')).TYT_GEOMETRI_EPISODES,
   'tyt-fizik': async () => (await import('./subjects/tyt-fizik')).TYT_FIZIK_EPISODES,
   'tyt-kimya': async () => (await import('./subjects/tyt-kimya')).TYT_KIMYA_EPISODES,
   'tyt-biyoloji': async () => (await import('./subjects/tyt-biyoloji')).TYT_BIYOLOJI_EPISODES,
+  'tyt-tarih': async () => (await import('./subjects/tyt-tarih')).TYT_TARIH_EPISODES,
+  'tyt-cografya': async () => (await import('./subjects/tyt-cografya')).TYT_COGRAFYA_EPISODES,
+  'tyt-felsefe': async () => (await import('./subjects/tyt-felsefe')).TYT_FELSEFE_EPISODES,
+  'tyt-din': async () => (await import('./subjects/tyt-din')).TYT_DIN_EPISODES,
 };
 
 const loadedCache = new Map<SubjectId, EpisodeData[]>();
