@@ -1,11 +1,11 @@
 {
   "app": "ÖSYM Mania: Absürd Akademi",
   "repo": "kaansavukduran/yksmaniaabsurd",
-  "version": "0.4.0",
-  "codename": "TYT %100 (10/10 Ders, 313/313 Alt Konu) & Plot Twist 2 — Başkan Boş-Şık Finali!",
-  "episodesPlayable": 114,
+  "version": "0.5.0",
+  "codename": "AYT Matematik (14 Ep / 17) + AYT Geometri (4 Ep / 4) & Plot Twist 3!",
+  "episodesPlayable": 132,
   "episodesPlanned": 181,
-  "osymTopicsCovered": 313,
+  "osymTopicsCovered": 334,
   "osymTopicsCataloged": 510,
   "foundationsCovered": 25
 }

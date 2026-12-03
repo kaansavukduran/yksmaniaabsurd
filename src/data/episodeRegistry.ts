@@ -15,6 +15,8 @@ const SUBJECT_LOADERS: Partial<Record<SubjectId, SubjectLoader>> = {
   'tyt-cografya': async () => (await import('./subjects/tyt-cografya')).TYT_COGRAFYA_EPISODES,
   'tyt-felsefe': async () => (await import('./subjects/tyt-felsefe')).TYT_FELSEFE_EPISODES,
   'tyt-din': async () => (await import('./subjects/tyt-din')).TYT_DIN_EPISODES,
+  'ayt-matematik': async () => (await import('./subjects/ayt-matematik')).AYT_MATEMATIK_EPISODES,
+  'ayt-geometri': async () => (await import('./subjects/ayt-geometri')).AYT_GEOMETRI_EPISODES,
 };
 
 const loadedCache = new Map<SubjectId, EpisodeData[]>();

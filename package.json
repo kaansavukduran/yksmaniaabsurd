@@ -1,7 +1,7 @@
 {
   "name": "yksmaniaabsurd",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "description": "ÖSYM Mania: Absürd Akademi — Tüm TYT ve AYT Sayısal derslerini sprite-sheet animasyonlu absürd hikâye, 12 mini-oyun, RPG boss savaşları ve gerçek ÖSYM denemeleriyle öğreten YKS oyunu.",
   "scripts": {

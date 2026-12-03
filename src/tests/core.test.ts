@@ -32,7 +32,7 @@ describe('ÖSYM Mania: Absürd Akademi — Çekirdek & Müfredat Bütünlüğü'
 
   it('Tüm oynanabilir dersler kendi ÖSYM alt konularının %100 ünü ve geçerli soru/boss yapısını kapsar', async () => {
     const eps = await loadAllPlayableEpisodes();
-    expect(eps.length).toBeGreaterThanOrEqual(114);
+    expect(eps.length).toBeGreaterThanOrEqual(132);
 
     const seenIds = new Set<string>();
     const coveredBySubject = new Map<string, Set<string>>();
