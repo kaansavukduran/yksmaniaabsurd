@@ -9,6 +9,7 @@ import {
   Flame,
   PenTool,
   Play,
+  Printer,
   RotateCcw,
   ShieldAlert,
   Sparkles,
@@ -889,65 +890,108 @@ export const TrapHunterScreen: React.FC = () => {
 export const CodexNotebookScreen: React.FC = () => {
   const [episodes, setEpisodes] = useState<EpisodeData[]>([]);
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<'rules' | 'traps' | 'catalog'>('rules');
+  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'ALL'>('ALL');
+  const [tab, setTab] = useState<'rules' | 'traps' | 'terms' | 'catalog'>('rules');
 
   useEffect(() => {
     loadAllPlayableEpisodes().then(setEpisodes).catch(() => {});
   }, []);
 
-  const qLower = query.trim().toLowerCase();
-  const filteredEps = episodes.filter(
-    (e) =>
-      !qLower ||
-      e.curriculumTitle.toLowerCase().includes(qLower) ||
-      e.absurdTitle.toLowerCase().includes(qLower) ||
-      e.codex.goldenRules.some((r) => r.toLowerCase().includes(qLower)),
+  const totalTrapsCount = useMemo(
+    () => episodes.reduce((acc, e) => acc + e.codex.osymTraps.length, 0),
+    [episodes],
+  );
+  const totalTermsCount = useMemo(
+    () => episodes.reduce((acc, e) => acc + e.codex.keyTerms.length, 0),
+    [episodes],
   );
 
-  const filteredCatalog = OSYM_TOPICS.filter(
-    (t) =>
-      !qLower ||
-      t.title.toLowerCase().includes(qLower) ||
-      t.subjectLabel.toLowerCase().includes(qLower),
+  const qLower = query.trim().toLowerCase();
+  const filteredEps = useMemo(
+    () =>
+      episodes.filter((e) => {
+        if (subjectFilter !== 'ALL' && e.subjectId !== subjectFilter) return false;
+        if (!qLower) return true;
+        return (
+          e.curriculumTitle.toLowerCase().includes(qLower) ||
+          e.absurdTitle.toLowerCase().includes(qLower) ||
+          e.code.toLowerCase().includes(qLower) ||
+          e.codex.goldenRules.some((r) => r.toLowerCase().includes(qLower)) ||
+          e.codex.osymTraps.some((t) => t.toLowerCase().includes(qLower)) ||
+          e.codex.keyTerms.some((k) => k.term.toLowerCase().includes(qLower) || k.def.toLowerCase().includes(qLower))
+        );
+      }),
+    [episodes, subjectFilter, qLower],
+  );
+
+  const filteredCatalog = useMemo(
+    () =>
+      OSYM_TOPICS.filter((t) => {
+        if (subjectFilter !== 'ALL' && t.subjectId !== subjectFilter) return false;
+        if (!qLower) return true;
+        return t.title.toLowerCase().includes(qLower) || t.subjectLabel.toLowerCase().includes(qLower);
+      }),
+    [subjectFilter, qLower],
   );
 
   return (
-    <main className="main-container" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <section className="comic-panel">
+    <main className="main-container codex-print-root" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <section className="comic-panel no-print">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
           <div>
-            <span className="ep-code"><BookOpen size={13} /> BÜYÜK KODEKS &amp; KOPYA KAĞIDI</span>
-            <h1 style={{ fontSize: '1.55rem', marginTop: '0.35rem' }}>📓 Altın Kurallar, ÖSYM Tuzakları &amp; 510 Konu Kataloğu</h1>
+            <span className="ep-code"><BookOpen size={13} /> BÜYÜK KODEKS &amp; CEP ÖZETİ</span>
+            <h1 style={{ fontSize: '1.55rem', marginTop: '0.35rem' }}>📓 Altın Kurallar, {totalTrapsCount} ÖSYM Tuzağı &amp; 510 Konu</h1>
           </div>
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
             <button type="button" className={`btn btn-sm ${tab === 'rules' ? 'btn-amber' : 'btn-paper'}`} onClick={() => setTab('rules')}>
-              🔑 Altın Kurallar ({episodes.length})
+              🔑 Altın Kurallar ({filteredEps.length})
             </button>
             <button type="button" className={`btn btn-sm ${tab === 'traps' ? 'btn-crimson' : 'btn-paper'}`} onClick={() => setTab('traps')}>
-              ⚠️ ÖSYM Tuzakları
+              ⚠️ Tuzaklar ({totalTrapsCount})
+            </button>
+            <button type="button" className={`btn btn-sm ${tab === 'terms' ? 'btn-primary' : 'btn-paper'}`} onClick={() => setTab('terms')}>
+              📖 Kavramlar ({totalTermsCount})
             </button>
             <button type="button" className={`btn btn-sm ${tab === 'catalog' ? 'btn-aqua' : 'btn-paper'}`} onClick={() => setTab('catalog')}>
-              📚 510 ÖSYM Konusu
+              📚 510 Konu
+            </button>
+            <button type="button" className="btn btn-sm btn-paper" onClick={() => window.print()}>
+              <Printer size={14} /> Yazdır / PDF
             </button>
           </div>
         </div>
-        <input
-          type="search"
-          className="comic-input"
-          style={{ marginTop: '0.8rem' }}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Konu, formül veya tuzak ara (ör. kesir, SI, türev, enzim, paragraf)..."
-        />
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 240px) 1fr', gap: '0.6rem', marginTop: '0.8rem' }} className="codex-filter-row">
+          <select
+            aria-label="Ders Filtresi"
+            className="comic-input"
+            value={subjectFilter}
+            onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'ALL')}
+          >
+            <option value="ALL">🌐 Tüm 17 Dünya (181 Epizot)</option>
+            {SUBJECT_WORLDS.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.emoji} {w.name} ({w.plannedEpisodes} Ep)
+              </option>
+            ))}
+          </select>
+          <input
+            type="search"
+            className="comic-input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Konu, formül, kavram veya ÖSYM tuzağı ara (ör. türev, pH, enzim, kesir, paragraf)..."
+          />
+        </div>
       </section>
 
       {tab === 'catalog' ? (
         <section className="comic-panel">
           <p style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', marginBottom: '0.7rem' }}>
-            Toplam <strong>{filteredCatalog.length} / {OSYM_TOPICS.length}</strong> kanonik TYT &amp; AYT Sayısal alt konusu listeleniyor (`yksmania` ile %100 uyumlu).
+            Toplam <strong>{filteredCatalog.length} / {OSYM_TOPICS.length}</strong> kanonik TYT &amp; AYT Sayısal alt konusu listeleniyor (tamamı %100 oynanabilir).
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '0.45rem', maxHeight: 520, overflowY: 'auto' }}>
-            {filteredCatalog.slice(0, 150).map((t) => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(255px, 1fr))', gap: '0.45rem', maxHeight: 560, overflowY: 'auto' }}>
+            {filteredCatalog.map((t) => (
               <div key={t.id} style={{ padding: '0.45rem 0.65rem', border: '1.5px solid var(--ink)', borderRadius: 8, background: 'var(--paper-warm)', fontSize: '0.82rem' }}>
                 <strong style={{ color: 'var(--aqua)' }}>{t.subjectLabel}:</strong> {t.title}
               </div>
@@ -956,26 +1000,86 @@ export const CodexNotebookScreen: React.FC = () => {
         </section>
       ) : (
         <div className="episodes-grid">
-          {filteredEps.map((ep) => (
-            <article key={ep.id} className="comic-panel" style={{ padding: '0.9rem' }}>
-              <span className="ep-code">{ep.code}</span>
-              <h3 style={{ fontSize: '1.05rem', marginTop: '0.35rem' }}>{ep.curriculumTitle}</h3>
-              {tab === 'rules' ? (
+          {filteredEps.slice(0, subjectFilter === 'ALL' && !qLower ? 48 : filteredEps.length).map((ep) => (
+            <article key={ep.id} className="comic-panel codex-card" style={{ padding: '0.9rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+                <span className="ep-code">{ep.code}</span>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--ink-muted)' }}>{ep.unitTitle}</span>
+              </div>
+              <h3 style={{ fontSize: '1.02rem', marginTop: '0.35rem' }}>{ep.curriculumTitle}</h3>
+              {tab === 'rules' && (
                 <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.1rem', fontSize: '0.84rem', fontWeight: 600 }}>
                   {ep.codex.goldenRules.map((r) => <li key={r} style={{ marginBottom: 3 }}>{r}</li>)}
                 </ul>
-              ) : (
+              )}
+              {tab === 'traps' && (
                 <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.1rem', fontSize: '0.84rem', fontWeight: 700, color: 'var(--crimson)' }}>
                   {ep.codex.osymTraps.map((t) => <li key={t} style={{ marginBottom: 3 }}>⚠️ {t}</li>)}
                 </ul>
+              )}
+              {tab === 'terms' && (
+                <dl style={{ margin: '0.5rem 0 0', fontSize: '0.82rem' }}>
+                  {ep.codex.keyTerms.map((k) => (
+                    <div key={k.term} style={{ marginBottom: 5 }}>
+                      <dt style={{ fontWeight: 800, color: 'var(--aqua)' }}>{k.term}</dt>
+                      <dd style={{ margin: 0, color: 'var(--ink-soft)' }}>{k.def}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
             </article>
           ))}
         </div>
       )}
+      {tab !== 'catalog' && subjectFilter === 'ALL' && !qLower && filteredEps.length > 48 && (
+        <p className="no-print" style={{ textAlign: 'center', fontSize: '0.84rem', fontWeight: 700, color: 'var(--ink-muted)' }}>
+          İlk 48 epizot gösteriliyor — tüm {filteredEps.length} epizodu incelemek veya PDF yazdırmak için yukarıdan bir ders seç ya da arama yap!
+        </p>
+      )}
     </main>
   );
 };
+
+/* ==================== METALLIC SVG TROPHY MEDALLION ==================== */
+const TIER_PALETTE = {
+  bronze: { rim: '#B45309', fill: '#F59E0B', shine: '#FDE68A', ribbon: '#DC2626', label: 'BRONZ' },
+  silver: { rim: '#475569', fill: '#CBD5E1', shine: '#F8FAFC', ribbon: '#0284C7', label: 'GÜMÜŞ' },
+  gold: { rim: '#A16207', fill: '#FACC15', shine: '#FEF9C3', ribbon: '#16A34A', label: 'ALTIN' },
+  platinum: { rim: '#0E7490', fill: '#67E8F9', shine: '#ECFEFF', ribbon: '#E11D48', label: 'PLATİN' },
+} as const;
+
+const TrophyMedalSvg: React.FC<{ tier: 'bronze' | 'silver' | 'gold' | 'platinum'; icon: string; unlocked: boolean }> = ({
+  tier,
+  icon,
+  unlocked,
+}) => {
+  const p = TIER_PALETTE[tier];
+  return (
+    <svg width="48" height="54" viewBox="0 0 48 54" aria-hidden="true" style={{ flexShrink: 0, filter: unlocked ? 'none' : 'grayscale(1) opacity(0.55)' }}>
+      <polygon points="15,34 9,52 19,47 22,52 24,36" fill={p.ribbon} stroke="#0F172A" strokeWidth="2" />
+      <polygon points="33,34 39,52 29,47 26,52 24,36" fill={p.ribbon} stroke="#0F172A" strokeWidth="2" />
+      <circle cx="24" cy="22" r="19" fill={p.rim} stroke="#0F172A" strokeWidth="2.5" />
+      <circle cx="24" cy="22" r="14.5" fill={p.fill} stroke="#0F172A" strokeWidth="1.5" />
+      <path d="M13 15 Q24 6 35 15" fill="none" stroke={p.shine} strokeWidth="2.5" strokeLinecap="round" />
+      <text x="24" y="27" textAnchor="middle" fontSize="15">{icon}</text>
+    </svg>
+  );
+};
+
+const COLLECTIBLE_ALLY_IDS = [
+  'aylin_atp',
+  'pisi_0',
+  'moli',
+  'pi_nokyo',
+  'virgul_ninja',
+  'meridyen',
+  'kaptan_lokosit',
+  'bezelye_abi',
+  'ribo_zom',
+  'kloro_cicek',
+  'sokrat_baykus',
+  'ferman_kurye',
+] as const;
 
 /* ==================== 5. TROPHIES, COSTUMES, EASTER EGGS & SETTINGS ==================== */
 export const TrophiesSettingsScreen: React.FC = () => {
@@ -1091,7 +1195,7 @@ export const TrophiesSettingsScreen: React.FC = () => {
         {msg && <p style={{ marginTop: '0.5rem', fontWeight: 700, fontSize: '0.86rem' }}>{msg}</p>}
       </section>
 
-      {/* Costumes & Allies */}
+      {/* 12 Costumes */}
       <section className="comic-panel">
         <h2 style={{ fontSize: '1.25rem', marginBottom: '0.6rem' }}>
           🧥 12 Rütbe &amp; Kostüm Gardırobu (Mevcut: {rank.emoji} {rank.title})
@@ -1115,46 +1219,111 @@ export const TrophiesSettingsScreen: React.FC = () => {
             );
           })}
         </div>
+      </section>
 
-        <h3 style={{ fontSize: '1.1rem', marginTop: '1rem', marginBottom: '0.5rem' }}>
-          🤝 Yol Arkadaşların ({save.unlockedAllies.length}/12)
-        </h3>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          {save.unlockedAllies.map((aid) => {
+      {/* Full 12/12 Ally Roster */}
+      <section className="comic-panel warm">
+        <h2 style={{ fontSize: '1.25rem', marginBottom: '0.6rem' }}>
+          🤝 12 Yol Arkadaşı &amp; Aktif Boss Güçleri ({save.unlockedAllies.length}/12)
+        </h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))', gap: '0.55rem' }}>
+          {COLLECTIBLE_ALLY_IDS.map((aid) => {
             const m = CAST[aid];
+            const unlocked = save.unlockedAllies.includes(aid);
             return (
-              <span key={aid} className="ep-code">
-                {m.emoji} {m.name}
-              </span>
+              <div
+                key={aid}
+                style={{
+                  padding: '0.65rem',
+                  borderRadius: 12,
+                  border: '2px solid var(--ink)',
+                  background: unlocked ? 'var(--paper-card)' : 'var(--paper-warm)',
+                  opacity: unlocked ? 1 : 0.6,
+                }}
+              >
+                <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>
+                  {unlocked ? m.emoji : '🔒'} {m.name}
+                </div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>{m.role}</div>
+                {m.allyPower ? (
+                  <div style={{ fontSize: '0.74rem', marginTop: 4, fontWeight: 700, color: 'var(--aqua)' }}>
+                    ⚡ {m.allyPower.name}: {m.allyPower.desc}
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '0.74rem', marginTop: 4, fontStyle: 'italic', color: 'var(--ink-soft)' }}>
+                    “{m.tagline}”
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
       </section>
 
-      {/* 36 Trophies & 17 Easter Eggs */}
+      {/* 36 Metallic SVG Trophies */}
       <section className="comic-panel">
         <h2 style={{ fontSize: '1.25rem', marginBottom: '0.6rem' }}>
-          <Award size={18} style={{ verticalAlign: 'middle' }} /> Kupalar ({save.unlockedTrophies.length}/{TROPHIES.length}) &amp; 🥚 Gizli Easter Egg’ler ({save.unlockedEasterEggs.length}/{SUBJECT_WORLDS.length})
+          <Award size={18} style={{ verticalAlign: 'middle' }} /> 36 Metalik Kupa Vitrini ({save.unlockedTrophies.length}/{TROPHIES.length})
         </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.55rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(245px, 1fr))', gap: '0.6rem' }}>
           {TROPHIES.map((t) => {
             const has = save.unlockedTrophies.includes(t.id);
+            const pal = TIER_PALETTE[t.tier];
             return (
               <div
                 key={t.id}
                 style={{
-                  padding: '0.6rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  padding: '0.55rem 0.65rem',
                   borderRadius: 12,
                   border: '2px solid var(--ink)',
                   background: has ? 'var(--amber-pale)' : 'var(--paper-warm)',
-                  opacity: has ? 1 : 0.55,
+                  opacity: has ? 1 : 0.62,
                   color: has ? '#102931' : 'var(--ink)',
                 }}
               >
-                <div style={{ fontWeight: 800, fontSize: '0.88rem' }}>
-                  {t.icon} {t.title}
+                <TrophyMedalSvg tier={t.tier} icon={t.icon} unlocked={has} />
+                <div>
+                  <span style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', fontWeight: 800, color: has ? pal.rim : 'var(--ink-muted)' }}>
+                    {pal.label} {has ? '• KAZANILDI ✓' : '• KİLİTLİ'}
+                  </span>
+                  <div style={{ fontWeight: 800, fontSize: '0.88rem' }}>{t.title}</div>
+                  <div style={{ fontSize: '0.75rem' }}>{t.desc}</div>
                 </div>
-                <div style={{ fontSize: '0.76rem' }}>{t.desc}</div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 17/17 Secret Easter Egg Gallery */}
+      <section className="comic-panel warm">
+        <h2 style={{ fontSize: '1.25rem', marginBottom: '0.6rem' }}>
+          🥚 17 Gizli Branş Easter Egg Koleksiyonu ({save.unlockedEasterEggs.length}/{SUBJECT_WORLDS.length})
+        </h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(215px, 1fr))', gap: '0.5rem' }}>
+          {SUBJECT_WORLDS.map((w) => {
+            const found = save.unlockedEasterEggs.includes(w.easterEggId);
+            return (
+              <div
+                key={w.easterEggId}
+                style={{
+                  padding: '0.55rem 0.7rem',
+                  borderRadius: 10,
+                  border: '2px solid var(--ink)',
+                  background: found ? 'var(--emerald-pale)' : 'var(--paper-card)',
+                  color: found ? '#102931' : 'var(--ink)',
+                  opacity: found ? 1 : 0.68,
+                }}
+              >
+                <div style={{ fontWeight: 800, fontSize: '0.86rem' }}>
+                  {found ? '🥚' : '❓'} {found ? w.easterEggTitle : 'Gizli Şaka Kilitli'}
+                </div>
+                <div style={{ fontSize: '0.74rem', marginTop: 2 }}>
+                  {w.emoji} {w.name} {found ? '— Keşfedildi!' : 'sahnesindeki parlak nesneyi tıkla!'}
+                </div>
               </div>
             );
           })}

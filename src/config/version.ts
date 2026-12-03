@@ -1,5 +1,5 @@
-export const APP_VERSION = '0.8.0';
-export const APP_CODENAME = 'ÖSYM Sınav & Disiplin Merkezi (TYT 120 • AYT 80 • 15 Branş • Akıllı 15/30/60 dk)';
+export const APP_VERSION = '0.9.0';
+export const APP_CODENAME = 'Büyük Kodeks (PDF Cep Özeti), 36 SVG Kupa, 12 Yoldaş & 17 Easter Egg Galerisi!';
 
 export interface ReleaseNote {
   version: string;
@@ -9,14 +9,19 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: '0.8.0',
-    title: 'v0.8.0 — ÖSYM Sınav & Disiplin Merkezi (Gerçek Dağılımlı Denemeler + Hazırlık Termometresi)',
+    version: '0.9.0',
+    title: 'v0.9.0 — Büyük Kodeks (359 Tuzak & Yazdırılabilir Cep Özeti), 36 SVG Kupa & 17 Easter Egg',
     highlights: [
-      'Gerçek ÖSYM soru dağılımı ve geri sayım: Tam TYT (120 soru • 165 dk) ve Tam AYT Sayısal (30 Mat + 10 Geo + 14 Fiz + 13 Kim + 13 Biy = 80 soru • 180 dk) sıfır tekrarla çalışır!',
-      '15 Branş Denemesi (Boss Rush), Akıllı Oturum (15 / 30 / 60 dk) ve Mutant Pusu (Zayıf Konu Temizliği) eklendi!',
-      'Deneme Sonuç Karnesi artık Ders Bazlı Net (D − Y/4) Tablosu ve kaçırılan sorular için tek tıkla "Konuyu Çalış →" dönüşü sunuyor!',
-      'Bugün Merkezi: 15-Ders Sınav Hazırlık Termometresi, düzenlenebilir YKS Sınav Tarihi ve 312 kartlık filtreli 60 sn Tuzak Avcısı (5+ kombo = 2× puan)!',
+      'Büyük Kodeks: 17 dünya ders filtresi, 359 ÖSYM Tuzağı, Kavram/Formül Sözlüğü, tam 510 konu kataloğu ve tek tıkla Yazdır / PDF Cep Özeti (@media print)!',
+      '36 Metalik SVG Kupa Vitrini (Bronz, Gümüş, Altın, Platin kurdeleli vektör madalyonlar)!',
+      'Tam 12/12 Yol Arkadaşı ve Aktif Boss Güçleri vitrini + 17/17 Gizli Branş Easter Egg Koleksiyon Galerisi!',
+      '360px mobil ekran uyumu, klavye :focus-visible erişilebilirlik halkaları ve çevrimdışı PWA cilası!',
     ],
+  },
+  {
+    version: '0.8.0',
+    title: 'v0.8.0 — ÖSYM Sınav & Disiplin Merkezi (TYT 120 / AYT 80, 15 Branş, Termometre)',
+    highlights: ['Gerçek ÖSYM dağılımı, ders bazlı net tablosu, 15/30/60 dk Akıllı Oturum ve 312 kartlık Tuzak Avcısı!'],
   },
   {
     version: '0.7.0',
