@@ -59,6 +59,7 @@ const AppContent: React.FC = () => {
         <ExamArenaScreen
           initialMode={route.mode}
           initialSubjectId={route.subjectId}
+          initialSmartMinutes={route.smartMinutes}
           onNavigate={setRoute}
         />
       )}

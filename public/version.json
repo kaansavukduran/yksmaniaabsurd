@@ -1,8 +1,8 @@
 {
   "app": "ÖSYM Mania: Absürd Akademi",
   "repo": "kaansavukduran/yksmaniaabsurd",
-  "version": "0.7.0",
-  "codename": "510/510 ÖSYM (%100!) — AYT Biyoloji (16/75), Plot Twist 5 & Adaptif OMEGA ÖSYM-BOT Finali!",
+  "version": "0.8.0",
+  "codename": "ÖSYM Sınav & Disiplin Merkezi (TYT 120 / AYT 80, 15 Branş, Akıllı 15/30/60 dk, Termometre)",
   "episodesPlayable": 181,
   "episodesPlanned": 181,
   "osymTopicsCovered": 510,

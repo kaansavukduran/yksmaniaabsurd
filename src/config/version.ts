@@ -1,5 +1,5 @@
-export const APP_VERSION = '0.7.0';
-export const APP_CODENAME = '510/510 ÖSYM (%100!) — AYT Biyoloji (75/75) + Adaptif OMEGA Finali & Plot Twist 5!';
+export const APP_VERSION = '0.8.0';
+export const APP_CODENAME = 'ÖSYM Sınav & Disiplin Merkezi (TYT 120 • AYT 80 • 15 Branş • Akıllı 15/30/60 dk)';
 
 export interface ReleaseNote {
   version: string;
@@ -9,13 +9,19 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: '0.7.0',
-    title: 'v0.7.0 — AYT Biyoloji (16 Ep / 75 Konu) + OMEGA ÖSYM-BOT Finali — 510/510 (%100!)',
+    version: '0.8.0',
+    title: 'v0.8.0 — ÖSYM Sınav & Disiplin Merkezi (Gerçek Dağılımlı Denemeler + Hazırlık Termometresi)',
     highlights: [
-      'AYT Biyoloji %100 açıldı (16 ep / 75 alt konu): Sinir, Endokrin, Duyu, Destek-Hareket, Sindirim, Dolaşım/Bağışıklık (+12. yoldaş Kaptan Lökosit!), Solunum, Üriner, Üreme, Ekoloji, Genden Proteine/Biyoteknoloji, Fotosentez/Solunum ve Bitki Biyolojisi!',
-      '👑 ADAPTİF BÜYÜK FİNAL: OMEGA ÖSYM-BOT oyuncunun kendi Hata Merkezi kayıtlarından evrimleşir ve ⚡ PLOT TWIST 5 ile 2046 zaman döngüsü kapanır!',
-      '17/17 Dünya, 181/181 Epizot, 510/510 ÖSYM Alt Konusu + 25/25 Temel İnşa + 12/12 Mini-Oyun + 12/12 Yoldaş + 5/5 Plot Twist = %100 TAM KAPSAM!',
+      'Gerçek ÖSYM soru dağılımı ve geri sayım: Tam TYT (120 soru • 165 dk) ve Tam AYT Sayısal (30 Mat + 10 Geo + 14 Fiz + 13 Kim + 13 Biy = 80 soru • 180 dk) sıfır tekrarla çalışır!',
+      '15 Branş Denemesi (Boss Rush), Akıllı Oturum (15 / 30 / 60 dk) ve Mutant Pusu (Zayıf Konu Temizliği) eklendi!',
+      'Deneme Sonuç Karnesi artık Ders Bazlı Net (D − Y/4) Tablosu ve kaçırılan sorular için tek tıkla "Konuyu Çalış →" dönüşü sunuyor!',
+      'Bugün Merkezi: 15-Ders Sınav Hazırlık Termometresi, düzenlenebilir YKS Sınav Tarihi ve 312 kartlık filtreli 60 sn Tuzak Avcısı (5+ kombo = 2× puan)!',
     ],
+  },
+  {
+    version: '0.7.0',
+    title: 'v0.7.0 — AYT Biyoloji (16 Ep / 75) + OMEGA ÖSYM-BOT Finali — 510/510 (%100!)',
+    highlights: ['181/181 Epizot, 510/510 ÖSYM Alt Konusu, 12/12 Yoldaş, 5/5 Plot Twist tamamlandı!'],
   },
   {
     version: '0.6.0',

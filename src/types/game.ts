@@ -609,7 +609,7 @@ export type ScreenRoute =
   | { name: 'today' }
   | { name: 'map'; track?: ExamTrack; subjectId?: SubjectId }
   | { name: 'episode'; episodeId: string }
-  | { name: 'exam'; mode?: ExamRecord['mode']; subjectId?: SubjectId }
+  | { name: 'exam'; mode?: ExamRecord['mode']; subjectId?: SubjectId; smartMinutes?: 15 | 30 | 60 }
   | { name: 'traps' }
   | { name: 'codex'; subjectId?: SubjectId; episodeId?: string }
   | { name: 'trophies' };

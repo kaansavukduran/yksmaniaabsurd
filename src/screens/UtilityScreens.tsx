@@ -16,9 +16,16 @@ import {
   Upload,
 } from 'lucide-react';
 import { AudioManager } from '../audio/AudioManager';
-import { CAST, getRankForXp, RANKS_AND_COSTUMES, SUBJECT_WORLDS, TROPHIES } from '../data/cast';
+import { CAST, getRankForXp, RANKS_AND_COSTUMES, SUBJECT_WORLD_BY_ID, SUBJECT_WORLDS, TROPHIES } from '../data/cast';
 import { loadAllPlayableEpisodes } from '../data/episodeRegistry';
 import { OSYM_TOPICS } from '../data/osymCatalog';
+import {
+  buildExamPaper,
+  computeExamReadiness,
+  computeSubjectBreakdown,
+  SMART_PRESETS,
+  type BuiltExamPaper,
+} from '../domain/examEngine';
 import {
   calculateNet,
   computePlusFiveNetCompass,
@@ -32,7 +39,6 @@ import { useGame } from '../state/useGame';
 import type {
   EpisodeData,
   ExamRecord,
-  OsymQuestion,
   ScreenRoute,
   SubjectId,
   TrapStatement,
@@ -40,6 +46,15 @@ import type {
 import { SpriteActor } from '../visuals/SpriteActor';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+function formatClock(totalSec: number): string {
+  const safe = Math.max(0, totalSec);
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
 
 /* ==================== 1. TODAY HUB SCREEN ==================== */
 export const TodayHubScreen: React.FC<{ onNavigate: (r: ScreenRoute) => void }> = ({ onNavigate }) => {
@@ -65,6 +80,7 @@ export const TodayHubScreen: React.FC<{ onNavigate: (r: ScreenRoute) => void }> 
   const dueReviews = getDueReviews(save.completedEpisodes);
   const pendingWeak = getPendingWeakTopics(save.weakTopics);
   const compass = computePlusFiveNetCompass(save);
+  const readiness = useMemo(() => computeExamReadiness(save), [save]);
   const daysToExam = Math.max(0, daysBetween(toLocalDateKey(), save.examDateIso));
 
   const quests = [
@@ -103,18 +119,30 @@ export const TodayHubScreen: React.FC<{ onNavigate: (r: ScreenRoute) => void }> 
             <span className="ep-code"><Calendar size={13} /> BUGÜN MERKEZİ • 1/3/7/21 SİSTEMİ</span>
             <h1 style={{ fontSize: '1.6rem', marginTop: '0.35rem' }}>Hoş geldin {save.playerName}!</h1>
             <p style={{ fontSize: '0.88rem', color: 'var(--ink-soft)', marginTop: 2 }}>
-              🎯 Hedef: <strong>{save.targetGoal}</strong> • Kalan Gün: <strong>{daysToExam} gün</strong>
+              🎯 Hedef: <strong>{save.targetGoal}</strong> • Kalan Gün: <strong>{daysToExam} gün</strong> • Hazırlık: <strong>%{readiness.overallPct}</strong>
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-primary" onClick={() => onNavigate({ name: 'exam', mode: 'SMART' })}>
-            <Sparkles size={16} /> Akıllı Oturum (15 dk)
-          </button>
-          <button type="button" className="btn btn-amber" onClick={() => onNavigate({ name: 'exam', mode: 'RESCUE' })}>
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+          {([15, 30, 60] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              className={`btn btn-sm ${m === 15 ? 'btn-primary' : m === 30 ? 'btn-aqua' : 'btn-amber'}`}
+              onClick={() => onNavigate({ name: 'exam', mode: 'SMART', smartMinutes: m })}
+            >
+              <Sparkles size={14} /> Akıllı {m} dk
+            </button>
+          ))}
+          <button type="button" className="btn btn-sm btn-paper" onClick={() => onNavigate({ name: 'exam', mode: 'RESCUE' })}>
             🩹 5 dk Kurtarma
           </button>
+          {pendingWeak.length > 0 && (
+            <button type="button" className="btn btn-sm btn-crimson" onClick={() => onNavigate({ name: 'exam', mode: 'WEAK' })}>
+              🧹 Mutant Pusu ({pendingWeak.length})
+            </button>
+          )}
         </div>
       </section>
 
@@ -224,19 +252,77 @@ export const TodayHubScreen: React.FC<{ onNavigate: (r: ScreenRoute) => void }> 
             </p>
           )}
 
-          <div style={{ marginTop: '0.85rem', paddingTop: '0.7rem', borderTop: '2px dashed var(--ink-muted)' }}>
-            <label style={{ fontSize: '0.78rem', fontWeight: 800, display: 'block', marginBottom: 4 }}>
-              HEDEF BÖLÜMÜN / SIRALAMAN:
-            </label>
-            <input
-              type="text"
-              className="comic-input"
-              value={save.targetGoal}
-              onChange={(e) => setTargetGoal(e.target.value)}
-            />
+          <div style={{ marginTop: '0.85rem', paddingTop: '0.7rem', borderTop: '2px dashed var(--ink-muted)', display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.5rem', alignItems: 'end' }}>
+            <div>
+              <label htmlFor="goal-input" style={{ fontSize: '0.75rem', fontWeight: 800, display: 'block', marginBottom: 3 }}>
+                HEDEF BÖLÜMÜN / SIRALAMAN:
+              </label>
+              <input
+                id="goal-input"
+                type="text"
+                className="comic-input"
+                value={save.targetGoal}
+                onChange={(e) => setTargetGoal(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="exam-date-input" style={{ fontSize: '0.75rem', fontWeight: 800, display: 'block', marginBottom: 3 }}>
+                YKS TARİHİ:
+              </label>
+              <input
+                id="exam-date-input"
+                type="date"
+                className="comic-input"
+                value={save.examDateIso}
+                onChange={(e) => setTargetGoal(save.targetGoal, e.target.value)}
+              />
+            </div>
           </div>
         </section>
       </div>
+
+      {/* 15-Subject Exam Readiness Thermometer */}
+      <section className="comic-panel warm">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
+          <h2 style={{ fontSize: '1.18rem' }}>🌡️ Sınav Hazırlık Termometresi ({readiness.totalDoneEps}/{readiness.totalPlannedEps} Epizot)</h2>
+          <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', fontFamily: 'var(--font-mono)', fontSize: '0.78rem', fontWeight: 800 }}>
+            <span className="ep-code">🧱 Temel: %{readiness.foundationsPct}</span>
+            <span className="ep-code">🏝️ TYT: %{readiness.tytPct}</span>
+            <span className="ep-code">🗼 AYT Sayısal: %{readiness.aytPct}</span>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(195px, 1fr))', gap: '0.5rem' }}>
+          {readiness.perSubject.filter((s) => s.examTrack === 'TYT' || s.examTrack === 'AYT').map((s) => (
+            <button
+              key={s.subjectId}
+              type="button"
+              onClick={() => onNavigate({ name: 'map', track: s.examTrack, subjectId: s.subjectId })}
+              style={{
+                textAlign: 'left',
+                padding: '0.55rem 0.65rem',
+                borderRadius: 10,
+                border: '2px solid var(--ink)',
+                background: 'var(--paper-card)',
+                cursor: 'pointer',
+                color: 'var(--ink)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 800 }}>
+                <span>{s.emoji} {s.name}</span>
+                <span>{s.doneEps}/{s.totalEps}</span>
+              </div>
+              <div style={{ height: 8, background: 'var(--paper-warm)', borderRadius: 99, border: '1.5px solid var(--ink)', marginTop: 5, overflow: 'hidden' }}>
+                <div style={{ width: `${s.pct}%`, height: '100%', background: s.pct >= 100 ? 'var(--emerald)' : 'var(--aqua)' }} />
+              </div>
+              {s.weakCount > 0 && (
+                <div style={{ fontSize: '0.7rem', color: 'var(--crimson)', fontWeight: 800, marginTop: 3 }}>
+                  ⚠️ {s.weakCount} zayıf konu bekliyor
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+      </section>
     </main>
   );
 };
@@ -245,13 +331,12 @@ export const TodayHubScreen: React.FC<{ onNavigate: (r: ScreenRoute) => void }> 
 export const ExamArenaScreen: React.FC<{
   initialMode?: ExamRecord['mode'];
   initialSubjectId?: SubjectId;
+  initialSmartMinutes?: 15 | 30 | 60;
   onNavigate: (r: ScreenRoute) => void;
-}> = ({ initialMode, initialSubjectId }) => {
+}> = ({ initialMode, initialSubjectId, initialSmartMinutes, onNavigate }) => {
   const { save, recordExamResult, recordWeakTopic, masterWeakTopic } = useGame();
   const [episodes, setEpisodes] = useState<EpisodeData[]>([]);
-  const [activeMode, setActiveMode] = useState<ExamRecord['mode'] | null>(initialMode ?? null);
-  const [activeSubject, setActiveSubject] = useState<SubjectId | undefined>(initialSubjectId);
-  const [questions, setQuestions] = useState<OsymQuestion[]>([]);
+  const [paper, setPaper] = useState<BuiltExamPaper | null>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -264,29 +349,25 @@ export const ExamArenaScreen: React.FC<{
   }, []);
 
   const allQuestions = useMemo(() => episodes.flatMap((e) => e.osymQuestions), [episodes]);
-
-  const startExam = (mode: ExamRecord['mode'], subj?: SubjectId) => {
-    let pool = allQuestions;
-    if (mode === 'BRANCH' && subj) {
-      pool = allQuestions.filter((q) => q.subjectId === subj);
-    } else if (mode === 'WEAK') {
-      const tags = new Set(getPendingWeakTopics(save.weakTopics).map((w) => w.tag));
-      const matched = allQuestions.filter((q) => tags.has(q.conceptTag));
-      pool = matched.length > 0 ? matched : allQuestions;
-    } else if (mode === 'TYT_FULL') {
-      const tyt = allQuestions.filter((q) => q.subjectId.startsWith('tyt-'));
-      pool = tyt.length > 0 ? tyt : allQuestions;
-    } else if (mode === 'AYT_SAY_FULL') {
-      const ayt = allQuestions.filter((q) => q.subjectId.startsWith('ayt-'));
-      pool = ayt.length > 0 ? ayt : allQuestions;
+  const questionCountBySubject = useMemo(() => {
+    const counts: Partial<Record<SubjectId, number>> = {};
+    for (const q of allQuestions) {
+      counts[q.subjectId] = (counts[q.subjectId] ?? 0) + 1;
     }
+    return counts;
+  }, [allQuestions]);
 
-    const limit =
-      mode === 'RESCUE' ? 5 : mode === 'SMART' ? 10 : mode === 'TYT_FULL' ? 120 : mode === 'AYT_SAY_FULL' ? 80 : 15;
-    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(limit, pool.length));
-    setActiveMode(mode);
-    setActiveSubject(subj);
-    setQuestions(shuffled);
+  const startExam = (mode: ExamRecord['mode'], subj?: SubjectId, smartMin?: 15 | 30 | 60) => {
+    if (episodes.length === 0) return;
+    const built = buildExamPaper({
+      mode,
+      episodes,
+      save,
+      subjectId: subj,
+      smartMinutes: smartMin ?? 15,
+    });
+    if (built.questions.length === 0) return;
+    setPaper(built);
     setAnswers({});
     setFlagged({});
     setCurrentIdx(0);
@@ -296,24 +377,12 @@ export const ExamArenaScreen: React.FC<{
     AudioManager.playSfx('gong');
   };
 
-  useEffect(() => {
-    if (!activeMode || submitted || questions.length === 0) return;
-    const id = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
-    return () => window.clearInterval(id);
-  }, [activeMode, submitted, questions.length]);
-
-  useEffect(() => {
-    if (initialMode && episodes.length > 0 && questions.length === 0) {
-      startExam(initialMode, initialSubjectId);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialMode, episodes.length]);
-
   const finishExam = () => {
+    if (!paper || submitted) return;
     let correct = 0;
     let wrong = 0;
     let empty = 0;
-    questions.forEach((q, i) => {
+    paper.questions.forEach((q, i) => {
       const ans = answers[i];
       if (ans === undefined) empty += 1;
       else if (ans === q.correctIndex) {
@@ -321,50 +390,106 @@ export const ExamArenaScreen: React.FC<{
         masterWeakTopic(q.conceptTag);
       } else {
         wrong += 1;
-        recordWeakTopic(q.conceptTag, q.topicLabel, q.subjectId, episodes.find((e) => e.osymQuestions.some((x) => x.id === q.id))?.id ?? 'fnd-01');
+        recordWeakTopic(q.conceptTag, q.topicLabel, q.subjectId, paper.episodeByQuestionId[q.id] ?? 'fnd-01');
       }
     });
     const net = calculateNet(correct, wrong);
     recordExamResult({
-      mode: activeMode ?? 'SMART',
-      subjectId: activeSubject,
+      mode: paper.mode,
+      subjectId: paper.subjectId,
       correct,
       wrong,
       empty,
       net,
       durationSec: elapsedSec,
-      totalQuestions: questions.length,
+      totalQuestions: paper.questions.length,
     });
     setSubmitted(true);
     AudioManager.playSfx('victory');
   };
 
-  if (!activeMode || questions.length === 0) {
+  useEffect(() => {
+    if (!paper || submitted) return;
+    const id = window.setInterval(() => {
+      setElapsedSec((s) => {
+        const next = s + 1;
+        if (next >= paper.timeLimitSec) {
+          window.clearInterval(id);
+          finishExam();
+        }
+        return next;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paper, submitted]);
+
+  useEffect(() => {
+    if (initialMode && episodes.length > 0 && !paper) {
+      startExam(initialMode, initialSubjectId, initialSmartMinutes);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialMode, initialSubjectId, initialSmartMinutes, episodes.length]);
+
+  const branchWorlds = useMemo(
+    () => SUBJECT_WORLDS.filter((w) => w.examTrack === 'TYT' || w.examTrack === 'AYT'),
+    [],
+  );
+
+  if (!paper) {
     return (
       <main className="main-container" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <section className="comic-panel">
           <span className="ep-code"><Target size={13} /> GERÇEK ÖSYM DENEME ARENASI • NET = D − Y/4</span>
           <h1 style={{ fontSize: '1.6rem', marginTop: '0.35rem' }}>📝 Optik Formlu YKS Deneme Simülatörü</h1>
           <p style={{ color: 'var(--ink-soft)', marginTop: '0.35rem' }}>
-            Şu an havuzda <strong>{allQuestions.length} özgün 5 şıklı ÖSYM sorusu</strong> hazır (sürüm yükseldikçe 181 epizodun tüm soruları otomatik eklenir!).
+            Havuzda <strong>{allQuestions.length} özgün 5 şıklı ÖSYM sorusu</strong> (15/15 ders, 510/510 alt konu) hazır!
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.7rem', marginTop: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))', gap: '0.7rem', marginTop: '1rem' }}>
             <button type="button" className="btn btn-primary" onClick={() => startExam('TYT_FULL')}>
-              🏝️ TYT Karma Deneme
+              🏝️ Tam TYT (120 Soru • 165 dk)
             </button>
             <button type="button" className="btn btn-amber" onClick={() => startExam('AYT_SAY_FULL')}>
-              🗼 AYT Sayısal Deneme
-            </button>
-            <button type="button" className="btn btn-aqua" onClick={() => startExam('SMART')}>
-              ⚡ Akıllı Karma (10 Soru)
+              🗼 Tam AYT Sayısal (80 Soru • 180 dk)
             </button>
             <button type="button" className="btn btn-crimson" onClick={() => startExam('WEAK')}>
-              🧹 Zayıf Konu Temizliği
+              🧹 Mutant Pusu (Zayıf Konular)
             </button>
             <button type="button" className="btn btn-paper" onClick={() => startExam('RESCUE')}>
               🩹 5 dk Kurtarma (5 Soru)
             </button>
+          </div>
+
+          <div style={{ marginTop: '1rem', paddingTop: '0.85rem', borderTop: '2px dashed var(--ink-muted)' }}>
+            <h2 style={{ fontSize: '1.05rem', marginBottom: '0.5rem' }}>⚡ Akıllı Oturum Seç (Zayıf Konu Öncelikli)</h2>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {([15, 30, 60] as const).map((m) => (
+                <button key={m} type="button" className="btn btn-sm btn-aqua" onClick={() => startExam('SMART', undefined, m)}>
+                  <Sparkles size={14} /> {SMART_PRESETS[m].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginTop: '1rem', paddingTop: '0.85rem', borderTop: '2px dashed var(--ink-muted)' }}>
+            <h2 style={{ fontSize: '1.05rem', marginBottom: '0.55rem' }}>🎯 15 Branş Denemesi (Boss Rush)</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '0.45rem' }}>
+              {branchWorlds.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  className="btn btn-sm btn-paper"
+                  style={{ justifyContent: 'space-between' }}
+                  onClick={() => startExam('BRANCH', w.id)}
+                >
+                  <span>{w.emoji} {w.name}</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', opacity: 0.75 }}>
+                    {Math.min(20, questionCountBySubject[w.id] ?? 0)}S
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -372,11 +497,11 @@ export const ExamArenaScreen: React.FC<{
           <section className="comic-panel warm">
             <h2 style={{ fontSize: '1.15rem', marginBottom: '0.5rem' }}>📊 Son Deneme Karnelerin</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-              {save.examHistory.slice(0, 6).map((h) => (
-                <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '0.84rem', fontWeight: 700, padding: '0.4rem 0.65rem', background: 'var(--paper-card)', borderRadius: 8, border: '2px solid var(--ink)' }}>
-                  <span>{h.date} • {h.mode}</span>
+              {save.examHistory.slice(0, 8).map((h) => (
+                <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem', fontFamily: 'var(--font-mono)', fontSize: '0.84rem', fontWeight: 700, padding: '0.45rem 0.65rem', background: 'var(--paper-card)', borderRadius: 8, border: '2px solid var(--ink)' }}>
+                  <span>{h.date} • {h.subjectId ? (SUBJECT_WORLD_BY_ID.get(h.subjectId)?.name ?? h.mode) : h.mode}</span>
                   <span>✅ {h.correct} • ❌ {h.wrong} • ⬜ {h.empty}</span>
-                  <span style={{ color: 'var(--emerald)' }}>NET: {h.net}</span>
+                  <span style={{ color: 'var(--emerald)' }}>NET: {h.net} / {h.totalQuestions}</span>
                 </div>
               ))}
             </div>
@@ -387,55 +512,116 @@ export const ExamArenaScreen: React.FC<{
   }
 
   if (submitted) {
-    const correct = questions.filter((q, i) => answers[i] === q.correctIndex).length;
-    const wrong = questions.filter((q, i) => answers[i] !== undefined && answers[i] !== q.correctIndex).length;
-    const empty = questions.length - correct - wrong;
+    const correct = paper.questions.filter((q, i) => answers[i] === q.correctIndex).length;
+    const wrong = paper.questions.filter((q, i) => answers[i] !== undefined && answers[i] !== q.correctIndex).length;
+    const empty = paper.questions.length - correct - wrong;
     const net = calculateNet(correct, wrong);
+    const breakdown = computeSubjectBreakdown(paper.questions, answers);
+
     return (
-      <main className="main-container">
+      <main className="main-container" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <section className="comic-panel">
-          <h1 style={{ fontSize: '1.65rem' }}>🏁 Deneme Sonuç Karnesi</h1>
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', margin: '0.85rem 0', fontFamily: 'var(--font-mono)', fontWeight: 800 }}>
+          <span className="ep-code">{paper.title}</span>
+          <h1 style={{ fontSize: '1.65rem', marginTop: '0.35rem' }}>🏁 Deneme Sonuç Karnesi</h1>
+          <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', margin: '0.85rem 0', fontFamily: 'var(--font-mono)', fontWeight: 800 }}>
             <span className="ep-code">✅ Doğru: {correct}</span>
             <span className="ep-code">❌ Yanlış: {wrong}</span>
             <span className="ep-code">⬜ Boş: {empty}</span>
-            <span className="ep-code" style={{ background: 'var(--emerald-pale)' }}>🏆 NET: {net}</span>
-            <span className="ep-code">⏱️ {Math.floor(elapsedSec / 60)} dk {elapsedSec % 60} sn</span>
+            <span className="ep-code" style={{ background: 'var(--emerald-pale)', color: '#102931' }}>🏆 NET: {net}</span>
+            <span className="ep-code">⏱️ {formatClock(elapsedSec)}</span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '1rem' }}>
-            {questions.map((q, i) => {
+          <h2 style={{ fontSize: '1.12rem', marginTop: '0.9rem', marginBottom: '0.5rem' }}>📊 Ders Bazlı Net Dağılımı</h2>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
+              <thead>
+                <tr style={{ background: 'var(--paper-warm)', borderBottom: '2px solid var(--ink)' }}>
+                  <th style={{ textAlign: 'left', padding: '0.45rem' }}>Ders</th>
+                  <th style={{ textAlign: 'center', padding: '0.45rem' }}>Soru</th>
+                  <th style={{ textAlign: 'center', padding: '0.45rem' }}>Doğru</th>
+                  <th style={{ textAlign: 'center', padding: '0.45rem' }}>Yanlış</th>
+                  <th style={{ textAlign: 'center', padding: '0.45rem' }}>Boş</th>
+                  <th style={{ textAlign: 'right', padding: '0.45rem' }}>NET</th>
+                </tr>
+              </thead>
+              <tbody>
+                {breakdown.map((row) => (
+                  <tr key={row.subjectId} style={{ borderBottom: '1px solid var(--ink-muted)' }}>
+                    <td style={{ padding: '0.45rem', fontWeight: 700 }}>{row.emoji} {row.label}</td>
+                    <td style={{ textAlign: 'center', fontFamily: 'var(--font-mono)' }}>{row.total}</td>
+                    <td style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', color: 'var(--emerald)', fontWeight: 800 }}>{row.correct}</td>
+                    <td style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', color: 'var(--crimson)', fontWeight: 800 }}>{row.wrong}</td>
+                    <td style={{ textAlign: 'center', fontFamily: 'var(--font-mono)' }}>{row.empty}</td>
+                    <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800 }}>{row.net}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+            <button type="button" className="btn btn-amber" onClick={() => setPaper(null)}>
+              Yeni Deneme Seç
+            </button>
+            <button type="button" className="btn btn-aqua" onClick={() => onNavigate({ name: 'today' })}>
+              🧭 +5 Net Pusulasına Git
+            </button>
+          </div>
+        </section>
+
+        <section className="comic-panel warm">
+          <h2 style={{ fontSize: '1.15rem', marginBottom: '0.6rem' }}>🔎 Soru Bazlı Çözüm &amp; Hızlı Epizot Dönüşü</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            {paper.questions.map((q, i) => {
               const userAns = answers[i];
               const ok = userAns === q.correctIndex;
+              const epId = paper.episodeByQuestionId[q.id];
               return (
-                <div key={q.id} style={{ padding: '0.75rem', borderRadius: 12, border: '2px solid var(--ink)', background: ok ? 'var(--emerald-pale)' : 'var(--paper-warm)' }}>
-                  <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>
-                    Soru {i + 1} ({q.topicLabel}) — {userAns === undefined ? '⬜ Boş' : ok ? '✅ Doğru' : `❌ Senin: ${LETTERS[userAns]} | Doğru: ${LETTERS[q.correctIndex]}`}
+                <div key={q.id} style={{ padding: '0.75rem', borderRadius: 12, border: '2px solid var(--ink)', background: ok ? 'var(--emerald-pale)' : 'var(--paper-card)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <strong style={{ fontSize: '0.9rem' }}>
+                      Soru {i + 1} ({q.topicLabel}) — {userAns === undefined ? '⬜ Boş' : ok ? '✅ Doğru' : `❌ Senin: ${LETTERS[userAns]} | Doğru: ${LETTERS[q.correctIndex]}`}
+                    </strong>
+                    {!ok && epId && (
+                      <button type="button" className="btn btn-sm btn-paper" onClick={() => onNavigate({ name: 'episode', episodeId: epId })}>
+                        Konuyu Çalış →
+                      </button>
+                    )}
                   </div>
                   <p style={{ fontSize: '0.84rem', marginTop: 4 }}>{q.solutionSteps.join(' → ')}</p>
                 </div>
               );
             })}
           </div>
-
-          <button type="button" className="btn btn-amber" style={{ marginTop: '1rem' }} onClick={() => setActiveMode(null)}>
-            Yeni Deneme Seç
-          </button>
         </section>
       </main>
     );
   }
 
-  const q = questions[currentIdx];
+  const q = paper.questions[currentIdx];
+  const remainingSec = Math.max(0, paper.timeLimitSec - elapsedSec);
+  const lowTime = remainingSec <= 300;
+  const curWorld = SUBJECT_WORLD_BY_ID.get(q.subjectId);
+  const answeredCount = Object.keys(answers).length;
 
   return (
     <main className="main-container">
       <div className="dojo-grid" style={{ gridTemplateColumns: '2fr 1fr' }}>
         <section className="comic-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.8rem' }}>
-            <span className="ep-code">
-              SORU {currentIdx + 1}/{questions.length} • ⏱️ {Math.floor(elapsedSec / 60)}:{String(elapsedSec % 60).padStart(2, '0')}
-            </span>
+            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <span className="ep-code">
+                SORU {currentIdx + 1}/{paper.questions.length}
+              </span>
+              <span className="ep-code" style={{ background: lowTime ? 'var(--crimson-pale)' : 'var(--paper-warm)', color: lowTime ? 'var(--crimson)' : 'var(--ink)' }}>
+                ⏳ Kalan: {formatClock(remainingSec)}
+              </span>
+              {curWorld && (
+                <span className="ep-code">
+                  {curWorld.emoji} {curWorld.name}
+                </span>
+              )}
+            </div>
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               <button type="button" className="btn btn-sm btn-paper" onClick={() => setScratchOpen(true)}>
                 <PenTool size={13} /> Karalama
@@ -484,7 +670,7 @@ export const ExamArenaScreen: React.FC<{
             <button type="button" className="btn btn-paper btn-sm" disabled={currentIdx === 0} onClick={() => setCurrentIdx((i) => i - 1)}>
               ← Önceki
             </button>
-            <button type="button" className="btn btn-amber btn-sm" disabled={currentIdx + 1 >= questions.length} onClick={() => setCurrentIdx((i) => i + 1)}>
+            <button type="button" className="btn btn-amber btn-sm" disabled={currentIdx + 1 >= paper.questions.length} onClick={() => setCurrentIdx((i) => i + 1)}>
               Sonraki →
             </button>
           </div>
@@ -492,26 +678,28 @@ export const ExamArenaScreen: React.FC<{
 
         {/* Optical Form Sidebar */}
         <aside className="comic-panel warm">
-          <h3 style={{ fontSize: '1rem', marginBottom: '0.55rem' }}>📋 Optik Form Paneli</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.35rem', marginBottom: '0.9rem' }}>
-            {questions.map((_, i) => {
+          <h3 style={{ fontSize: '1rem', marginBottom: '0.35rem' }}>📋 Optik Form ({answeredCount}/{paper.questions.length})</h3>
+          <p style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', marginBottom: '0.55rem' }}>{paper.title}</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.3rem', marginBottom: '0.9rem', maxHeight: 360, overflowY: 'auto' }}>
+            {paper.questions.map((item, i) => {
               const ans = answers[i];
               const isFl = flagged[i];
               return (
                 <button
-                  key={i}
+                  key={item.id}
                   type="button"
+                  title={`${i + 1}. ${item.topicLabel}`}
                   onClick={() => setCurrentIdx(i)}
                   style={{
-                    padding: '0.35rem 0',
-                    borderRadius: 8,
+                    padding: '0.32rem 0',
+                    borderRadius: 7,
                     border: i === currentIdx ? '3px solid var(--crimson)' : '2px solid var(--ink)',
                     background: ans !== undefined ? 'var(--emerald-pale)' : isFl ? 'var(--amber-pale)' : 'var(--paper-card)',
                     fontFamily: 'var(--font-mono)',
                     fontWeight: 800,
-                    fontSize: '0.78rem',
+                    fontSize: '0.74rem',
                     cursor: 'pointer',
-                    color: 'var(--ink)',
+                    color: ans !== undefined || isFl ? '#102931' : 'var(--ink)',
                   }}
                 >
                   {i + 1}
@@ -545,21 +733,37 @@ const BUILTIN_TRAPS: TrapStatement[] = [
   { id: 'bt10', subjectId: 'tyt-kimya', statement: '20 g tuz ile 80 g su karıştırılırsa çözelti kütlece %20’lik olur.', isTrap: false, explanation: 'DOĞRU! Toplam çözelti 100 g olduğundan 20/100 = %20!' },
 ];
 
+type TrapFilter = 'ALL' | 'TYT_FEN' | 'TYT_MAT' | 'TYT_SOZ' | 'AYT_SAY';
+
 export const TrapHunterScreen: React.FC = () => {
   const { save, recordTrapHunterScore } = useGame();
-  const [pool, setPool] = useState<TrapStatement[]>(BUILTIN_TRAPS);
+  const [allTraps, setAllTraps] = useState<TrapStatement[]>(BUILTIN_TRAPS);
+  const [filter, setFilter] = useState<TrapFilter>('ALL');
+  const [deck, setDeck] = useState<TrapStatement[]>(BUILTIN_TRAPS);
   const [playing, setPlaying] = useState(false);
   const [timeLeft, setTimeLeft] = useState(60);
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [idx, setIdx] = useState(0);
   const [lastMsg, setLastMsg] = useState<string | null>(null);
 
   useEffect(() => {
     loadAllPlayableEpisodes().then((eps) => {
       const fromEps = eps.flatMap((e) => e.traps ?? []);
-      if (fromEps.length > 0) setPool([...BUILTIN_TRAPS, ...fromEps]);
+      if (fromEps.length > 0) setAllTraps([...BUILTIN_TRAPS, ...fromEps]);
     });
   }, []);
+
+  const filteredPool = useMemo(() => {
+    const match = allTraps.filter((t) => {
+      if (filter === 'ALL') return true;
+      if (filter === 'TYT_FEN') return ['tyt-fizik', 'tyt-kimya', 'tyt-biyoloji'].includes(t.subjectId);
+      if (filter === 'TYT_MAT') return ['tyt-matematik', 'tyt-geometri'].includes(t.subjectId);
+      if (filter === 'TYT_SOZ') return ['tyt-turkce', 'tyt-tarih', 'tyt-cografya', 'tyt-felsefe', 'tyt-din'].includes(t.subjectId);
+      return t.subjectId.startsWith('ayt-') || t.subjectId === 'capraz-kaos';
+    });
+    return match.length > 0 ? match : allTraps;
+  }, [allTraps, filter]);
 
   useEffect(() => {
     if (!playing) return;
@@ -577,30 +781,57 @@ export const TrapHunterScreen: React.FC = () => {
     return () => window.clearInterval(id);
   }, [playing, score, recordTrapHunterScore]);
 
-  const cur = pool[idx % pool.length];
+  const cur = deck[idx % deck.length] ?? BUILTIN_TRAPS[0];
+  const curWorld = SUBJECT_WORLD_BY_ID.get(cur.subjectId);
 
   const stamp = (guessIsTrap: boolean) => {
     const ok = guessIsTrap === cur.isTrap;
     AudioManager.playSfx(ok ? 'stamp' : 'wrong');
-    if (ok) setScore((s) => s + 1);
+    if (ok) {
+      const nextStreak = streak + 1;
+      setStreak(nextStreak);
+      setScore((s) => s + (nextStreak >= 5 ? 2 : 1));
+    } else {
+      setStreak(0);
+    }
     setLastMsg((ok ? '✅ DOĞRU DAMGA! ' : '❌ YANLIŞ! ') + cur.explanation);
     setIdx((i) => i + 1);
   };
 
   return (
     <main className="main-container">
-      <section className="comic-panel" style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
-        <span className="ep-code"><ShieldAlert size={13} /> 60 SANİYE ÖSYM TUZAK AVCISI • REKOR: {save.trapHunterBestScore}</span>
+      <section className="comic-panel" style={{ maxWidth: 780, margin: '0 auto', textAlign: 'center' }}>
+        <span className="ep-code"><ShieldAlert size={13} /> 60 SANİYE ÖSYM TUZAK AVCISI • HAVUZ: {allTraps.length} KART • REKOR: {save.trapHunterBestScore}</span>
         <h1 style={{ fontSize: '1.65rem', marginTop: '0.45rem' }}>🚨 Doğru mu, ÖSYM Tuzağı mı?!</h1>
 
         {!playing ? (
           <div style={{ marginTop: '1rem' }}>
             <p style={{ color: 'var(--ink-soft)', fontWeight: 600 }}>
-              60 saniyede karşına çıkan klasik YKS tuzaklarını koklayıp <strong>✅ DOĞRU</strong> veya{' '}
-              <strong>🚨 TUZAK!</strong> damgasını bas!
+              60 saniyede 15 dersten klasik YKS tuzaklarını koklayıp <strong>✅ DOĞRU</strong> veya{' '}
+              <strong>🚨 TUZAK!</strong> damgasını bas! 5+ kombo = <strong>2× puan!</strong>
             </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.85rem' }}>
+              {(
+                [
+                  ['ALL', `Tümü (${allTraps.length})`],
+                  ['TYT_MAT', 'TYT Mat-Geo'],
+                  ['TYT_FEN', 'TYT Fen'],
+                  ['TYT_SOZ', 'TYT Türkçe-Sosyal'],
+                  ['AYT_SAY', 'AYT Sayısal & Kaos'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`btn btn-sm ${filter === id ? 'btn-amber' : 'btn-paper'}`}
+                  onClick={() => setFilter(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             {timeLeft === 0 && (
-              <div className="ep-code" style={{ marginTop: '0.8rem', fontSize: '1rem' }}>
+              <div className="ep-code" style={{ marginTop: '0.85rem', fontSize: '1rem' }}>
                 🏆 Son Skorun: {score} Puan!
               </div>
             )}
@@ -609,25 +840,29 @@ export const TrapHunterScreen: React.FC = () => {
                 type="button"
                 className="btn btn-crimson btn-lg"
                 onClick={() => {
+                  const shuffled = [...filteredPool].sort(() => Math.random() - 0.5);
+                  setDeck(shuffled);
                   setScore(0);
+                  setStreak(0);
                   setTimeLeft(60);
-                  setIdx(Math.floor(Math.random() * pool.length));
+                  setIdx(0);
                   setLastMsg(null);
                   setPlaying(true);
                   AudioManager.playSfx('gong');
                 }}
               >
-                <Play size={18} /> 60 sn Avı Başlat!
+                <Play size={18} /> 60 sn Avı Başlat ({filteredPool.length} Kart)
               </button>
             </div>
           </div>
         ) : (
           <div style={{ marginTop: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontWeight: 800, marginBottom: '0.8rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', fontFamily: 'var(--font-mono)', fontWeight: 800, marginBottom: '0.7rem' }}>
               <span>⏱️ {timeLeft} sn</span>
-              <span>🔥 Skor: {score}</span>
+              <span>{curWorld ? `${curWorld.emoji} ${curWorld.name}` : cur.subjectId}</span>
+              <span>🔥 Skor: {score} {streak >= 5 ? '(2× KOMBO!)' : streak >= 2 ? `(×${streak})` : ''}</span>
             </div>
-            <div style={{ background: '#0E2A33', color: '#FDF8EC', border: '3px solid var(--ink)', borderRadius: 14, padding: '1.35rem', fontSize: '1.15rem', fontWeight: 700, marginBottom: '1rem' }}>
+            <div style={{ background: '#0E2A33', color: '#FDF8EC', border: '3px solid var(--ink)', borderRadius: 14, padding: '1.35rem', fontSize: '1.12rem', fontWeight: 700, marginBottom: '1rem' }}>
               “{cur.statement}”
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
