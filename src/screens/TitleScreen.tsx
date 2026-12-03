@@ -22,6 +22,7 @@ const SHOWCASE_CAST: CharacterId[] = [
   'sensei_turk',
   'sensei_soc',
   'boss_bossik',
+  'boss_omega',
 ];
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({ onNavigate }) => {

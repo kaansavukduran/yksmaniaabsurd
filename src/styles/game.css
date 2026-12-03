@@ -755,6 +755,12 @@
   .episodes-grid {
     grid-template-columns: 1fr;
   }
+
+  .hero-art-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
 }
 
 button:focus-visible,

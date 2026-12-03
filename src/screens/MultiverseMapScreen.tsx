@@ -159,10 +159,9 @@ export const MultiverseMapScreen: React.FC<MultiverseMapScreenProps> = ({
         ) : episodes.length === 0 ? (
           <div className="comic-panel" style={{ textAlign: 'center', padding: '2rem' }}>
             <SpriteActor character={world?.senseiId ?? 'aion'} emotion="think" height={120} />
-            <h2 style={{ marginTop: '0.6rem' }}>{world?.name} Çok Yakında Açılıyor!</h2>
+            <h2 style={{ marginTop: '0.6rem' }}>{world?.name} yüklenemedi</h2>
             <p style={{ color: 'var(--ink-muted)', marginTop: '0.4rem', fontWeight: 600 }}>
-              Bu dünya sonraki sürüm güncellemesinde ({world?.plannedEpisodes} tam epizot, {world?.osymTopicCount} ÖSYM alt konusu)
-              canlı olarak eklenecek!
+              Lütfen bağlantını kontrol edip tekrar dene.
             </p>
           </div>
         ) : (
@@ -322,8 +321,8 @@ export const MultiverseMapScreen: React.FC<MultiverseMapScreenProps> = ({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
                 <div>
-                  <span className="ep-code" style={{ background: isPlayable ? 'var(--emerald-pale)' : 'var(--paper-warm)' }}>
-                    {isPlayable ? '✅ OYNANABİLİR' : '⏳ SONRAKİ SÜRÜM'}
+                  <span className="ep-code" style={{ background: isPlayable ? 'var(--emerald-pale)' : 'var(--paper-warm)', color: isPlayable ? '#102931' : 'var(--ink)' }}>
+                    {isPlayable ? '✅ %100 AÇIK' : '🔒 KİLİTLİ'}
                   </span>
                   <h3 style={{ fontSize: '1.15rem', marginTop: '0.4rem' }}>
                     {w.emoji} {w.name}

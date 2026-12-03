@@ -1,5 +1,5 @@
-export const APP_VERSION = '0.9.0';
-export const APP_CODENAME = 'Büyük Kodeks (PDF Cep Özeti), 36 SVG Kupa, 12 Yoldaş & 17 Easter Egg Galerisi!';
+export const APP_VERSION = '1.0.0';
+export const APP_CODENAME = 'Tam Sürüm — 181/181 Epizot, 510/510 ÖSYM (%100!), 5 Plot Twist & Adaptif OMEGA Finali!';
 
 export interface ReleaseNote {
   version: string;
@@ -9,19 +9,24 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: '0.9.0',
-    title: 'v0.9.0 — Büyük Kodeks (359 Tuzak & Yazdırılabilir Cep Özeti), 36 SVG Kupa & 17 Easter Egg',
+    version: '1.0.0',
+    title: 'v1.0.0 — Tam Sürüm! 17 Dünya, 181 Epizot, 510/510 ÖSYM Alt Konusu (%100!) & E2E Doğrulama',
     highlights: [
-      'Büyük Kodeks: 17 dünya ders filtresi, 359 ÖSYM Tuzağı, Kavram/Formül Sözlüğü, tam 510 konu kataloğu ve tek tıkla Yazdır / PDF Cep Özeti (@media print)!',
-      '36 Metalik SVG Kupa Vitrini (Bronz, Gümüş, Altın, Platin kurdeleli vektör madalyonlar)!',
-      'Tam 12/12 Yol Arkadaşı ve Aktif Boss Güçleri vitrini + 17/17 Gizli Branş Easter Egg Koleksiyon Galerisi!',
-      '360px mobil ekran uyumu, klavye :focus-visible erişilebilirlik halkaları ve çevrimdışı PWA cilası!',
+      'Tüm 10 TYT dersi (313/313) + tüm 5 AYT Sayısal dersi (197/197) + 25 Temel İnşa + 5 Çapraz-Ders Kaos = 181/181 oynanabilir epizot, 330 Sensei Dojo kartı, 558 Boss saldırısı, 566 özgün 5 şıklı ÖSYM sorusu, 312 Tuzak Avcısı kartı ve 359 Kodeks ÖSYM tuzağı!',
+      '10 kalibreli 4×2 Sprite Sheet + 12 evrensel interaktif mini-oyun motoru + 12 toplanabilir Yoldaş (aktif Boss güçleriyle) + 5 büyük Plot Twist & 2046 Adaptif OMEGA ÖSYM-BOT büyük finali!',
+      'Gerçek ÖSYM dağılımlı TYT (120 soru • 165 dk) & AYT Sayısal (80 soru • 180 dk) Optik Formlu Deneme, 15 Branş Denemesi, 1/3/7/21 Aralıklı Tekrar, 15/30/60 dk Akıllı Oturum, +5 Net Pusulası ve PDF Yazdırılabilir Büyük Kodeks!',
+      'Oxlint (0 hata), TypeScript Strict (0 hata), Vitest (510/510 kapsam + sınav motoru testleri) ve Headless Chrome E2E (masaüstü + mobil) tam yeşil!',
     ],
+  },
+  {
+    version: '0.9.0',
+    title: 'v0.9.0 — Büyük Kodeks (359 Tuzak & PDF), 36 SVG Kupa, 12 Yoldaş & 17 Easter Egg',
+    highlights: ['Ders filtreli/PDF yazdırılabilir Büyük Kodeks, 36 metalik SVG kupa, 12 yoldaş ve 17 gizli Easter Egg galerisi!'],
   },
   {
     version: '0.8.0',
     title: 'v0.8.0 — ÖSYM Sınav & Disiplin Merkezi (TYT 120 / AYT 80, 15 Branş, Termometre)',
-    highlights: ['Gerçek ÖSYM dağılımı, ders bazlı net tablosu, 15/30/60 dk Akıllı Oturum ve 312 kartlık Tuzak Avcısı!'],
+    highlights: ['Gerçek ÖSYM dağılımlı sınav motoru, ders bazlı net tablosu, 15/30/60 dk Akıllı Oturum ve 312 kartlık Tuzak Avcısı!'],
   },
   {
     version: '0.7.0',
