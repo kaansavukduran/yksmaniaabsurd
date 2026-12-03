@@ -1,5 +1,5 @@
-export const APP_VERSION = '0.6.0';
-export const APP_CODENAME = 'AYT Fizik (46/46) + AYT Kimya (55/55 + Twist 4) + 5 Çapraz-Ders Kaos!';
+export const APP_VERSION = '0.7.0';
+export const APP_CODENAME = '510/510 ÖSYM (%100!) — AYT Biyoloji (75/75) + Adaptif OMEGA Finali & Plot Twist 5!';
 
 export interface ReleaseNote {
   version: string;
@@ -9,15 +9,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: '0.6.0',
-    title: 'v0.6.0 — AYT Fizik (14/46), AYT Kimya (14/55 + Plot Twist 4) & 5 Çapraz-Ders Kaos!',
+    version: '0.7.0',
+    title: 'v0.7.0 — AYT Biyoloji (16 Ep / 75 Konu) + OMEGA ÖSYM-BOT Finali — 510/510 (%100!)',
     highlights: [
-      'AYT Fizik Kuantum & Yörünge Gözlemevi %100 açıldı (14 ep / 46 alt konu): Vektörler, Atışlar, Momentum, Elektrik-Manyetizma, BHH, Dalga Mekaniği, Modern Fizik & Baron Entropi!',
-      'AYT Kimya Laboratuvarı %100 açıldı (14 ep / 55 alt konu): Modern Atom, Gazlar, Çözeltiler, Enerji-Hız-Denge, Asit-Baz-Kçç, Elektrokimya, Organik Kimya & Dr. Organik-Zincir!',
-      '⚡ PLOT TWIST 4 — 2046 SIRRI: 6 Branş Sensei 2046 yılından zaman yolcusu olarak geldi ve Absürd Akademi’nin asıl kurucusu gelecekteki SENSİN!',
-      '5 Çapraz-Ders Kaos Sinerji bölümü açıldı (Fiz×Mat, Kim×Mat, Biy×Kim, Coğ×Geo, Trk×Fel + Hiper-Sinerji Golemi)!',
-      'Toplam 165/181 oynanabilir epizot ve 435/510 ÖSYM alt konusu (%85,3) canlıda!',
+      'AYT Biyoloji %100 açıldı (16 ep / 75 alt konu): Sinir, Endokrin, Duyu, Destek-Hareket, Sindirim, Dolaşım/Bağışıklık (+12. yoldaş Kaptan Lökosit!), Solunum, Üriner, Üreme, Ekoloji, Genden Proteine/Biyoteknoloji, Fotosentez/Solunum ve Bitki Biyolojisi!',
+      '👑 ADAPTİF BÜYÜK FİNAL: OMEGA ÖSYM-BOT oyuncunun kendi Hata Merkezi kayıtlarından evrimleşir ve ⚡ PLOT TWIST 5 ile 2046 zaman döngüsü kapanır!',
+      '17/17 Dünya, 181/181 Epizot, 510/510 ÖSYM Alt Konusu + 25/25 Temel İnşa + 12/12 Mini-Oyun + 12/12 Yoldaş + 5/5 Plot Twist = %100 TAM KAPSAM!',
     ],
+  },
+  {
+    version: '0.6.0',
+    title: 'v0.6.0 — AYT Fizik (46/46), AYT Kimya (55/55 + Plot Twist 4) & 5 Çapraz-Ders Kaos',
+    highlights: ['AYT Fizik, AYT Kimya (2046 Sırrı) ve 5 Çapraz-Ders Sinerji bölümü eklendi.'],
   },
   {
     version: '0.5.0',

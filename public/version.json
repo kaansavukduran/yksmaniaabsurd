@@ -1,11 +1,11 @@
 {
   "app": "ÖSYM Mania: Absürd Akademi",
   "repo": "kaansavukduran/yksmaniaabsurd",
-  "version": "0.6.0",
-  "codename": "AYT Fizik (46/46) + AYT Kimya (55/55 + Plot Twist 4) + 5 Çapraz-Ders Kaos!",
-  "episodesPlayable": 165,
+  "version": "0.7.0",
+  "codename": "510/510 ÖSYM (%100!) — AYT Biyoloji (16/75), Plot Twist 5 & Adaptif OMEGA ÖSYM-BOT Finali!",
+  "episodesPlayable": 181,
   "episodesPlanned": 181,
-  "osymTopicsCovered": 435,
+  "osymTopicsCovered": 510,
   "osymTopicsCataloged": 510,
   "foundationsCovered": 25
 }

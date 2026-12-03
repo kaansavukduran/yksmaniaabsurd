@@ -19,6 +19,7 @@ const SUBJECT_LOADERS: Partial<Record<SubjectId, SubjectLoader>> = {
   'ayt-geometri': async () => (await import('./subjects/ayt-geometri')).AYT_GEOMETRI_EPISODES,
   'ayt-fizik': async () => (await import('./subjects/ayt-fizik')).AYT_FIZIK_EPISODES,
   'ayt-kimya': async () => (await import('./subjects/ayt-kimya')).AYT_KIMYA_EPISODES,
+  'ayt-biyoloji': async () => (await import('./subjects/ayt-biyoloji')).AYT_BIYOLOJI_EPISODES,
   'capraz-kaos': async () => (await import('./subjects/capraz-kaos')).CAPRAZ_KAOS_EPISODES,
 };
 
