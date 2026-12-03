@@ -1,5 +1,5 @@
-export const APP_VERSION = '0.5.0';
-export const APP_CODENAME = 'AYT Matematik (17/17) + AYT Geometri (4/4) & Plot Twist 3!';
+export const APP_VERSION = '0.6.0';
+export const APP_CODENAME = 'AYT Fizik (46/46) + AYT Kimya (55/55 + Twist 4) + 5 Çapraz-Ders Kaos!';
 
 export interface ReleaseNote {
   version: string;
@@ -9,14 +9,20 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: '0.5.0',
-    title: 'v0.5.0 — AYT Matematik (14 Ep / 17 Konu) & AYT Geometri (4 Ep / 4 Konu + Plot Twist 3!)',
+    version: '0.6.0',
+    title: 'v0.6.0 — AYT Fizik (14/46), AYT Kimya (14/55 + Plot Twist 4) & 5 Çapraz-Ders Kaos!',
     highlights: [
-      'AYT Matematik Gökdeleni %100 açıldı (14 ep / 17 alt konu): Polinomlar, Karmaşık Sayılar, Parabol, Trigonometri I-II, Logaritma, Diziler, Limit, Türev I-II, İntegral & Riemann + Sonsuzluk Limiti Lordu!',
-      'AYT Geometri Analitik Odası %100 açıldı (4 ep / 4 alt konu): Doğrunun Analitiği, Öteleme/Dönme, Yansıma/Simetri & Çemberin Analitiği + Ayna-Simetri Mimarisi!',
-      '⚡ PLOT TWIST 3: Analitik ayna kırılınca AION’un gizli Zayıf Konu Arşivi sızdı — Sendika OMEGA’yı beslemek için Çapraz-Ders Kaosu’nu tetikledi!',
-      'Toplam 132 oynanabilir epizot, 334/510 ÖSYM alt konusu canlıda!',
+      'AYT Fizik Kuantum & Yörünge Gözlemevi %100 açıldı (14 ep / 46 alt konu): Vektörler, Atışlar, Momentum, Elektrik-Manyetizma, BHH, Dalga Mekaniği, Modern Fizik & Baron Entropi!',
+      'AYT Kimya Laboratuvarı %100 açıldı (14 ep / 55 alt konu): Modern Atom, Gazlar, Çözeltiler, Enerji-Hız-Denge, Asit-Baz-Kçç, Elektrokimya, Organik Kimya & Dr. Organik-Zincir!',
+      '⚡ PLOT TWIST 4 — 2046 SIRRI: 6 Branş Sensei 2046 yılından zaman yolcusu olarak geldi ve Absürd Akademi’nin asıl kurucusu gelecekteki SENSİN!',
+      '5 Çapraz-Ders Kaos Sinerji bölümü açıldı (Fiz×Mat, Kim×Mat, Biy×Kim, Coğ×Geo, Trk×Fel + Hiper-Sinerji Golemi)!',
+      'Toplam 165/181 oynanabilir epizot ve 435/510 ÖSYM alt konusu (%85,3) canlıda!',
     ],
+  },
+  {
+    version: '0.5.0',
+    title: 'v0.5.0 — AYT Matematik (17/17) & AYT Geometri (4/4 + Plot Twist 3)',
+    highlights: ['AYT Matematik Gökdeleni ve Analitik Boyut Odası %100 açıldı.'],
   },
   {
     version: '0.4.0',

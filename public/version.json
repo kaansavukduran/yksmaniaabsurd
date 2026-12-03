@@ -1,11 +1,11 @@
 {
   "app": "ÖSYM Mania: Absürd Akademi",
   "repo": "kaansavukduran/yksmaniaabsurd",
-  "version": "0.5.0",
-  "codename": "AYT Matematik (14 Ep / 17) + AYT Geometri (4 Ep / 4) & Plot Twist 3!",
-  "episodesPlayable": 132,
+  "version": "0.6.0",
+  "codename": "AYT Fizik (46/46) + AYT Kimya (55/55 + Plot Twist 4) + 5 Çapraz-Ders Kaos!",
+  "episodesPlayable": 165,
   "episodesPlanned": 181,
-  "osymTopicsCovered": 334,
+  "osymTopicsCovered": 435,
   "osymTopicsCataloged": 510,
   "foundationsCovered": 25
 }
